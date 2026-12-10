@@ -1,6 +1,6 @@
 {
   "name": "game-scheduler",
-  "version": "1.0.23",
+  "version": "1.0.24",
   "description": "Club session organiser - check-in, court rounds, display screen",
   "private": true,
   "type": "commonjs",
