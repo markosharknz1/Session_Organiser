@@ -940,6 +940,115 @@ $('#template-add').addEventListener('click', () => {
     renderTemplates();
 });
 
+// --- Membership in bulk ---
+// The turn of a membership year: everyone back to Guest, then load the list
+// of who has paid (routes/players.js, lib/membershipCsv.js). Both are
+// previewed or confirmed before anything changes.
+const MEMBER_TYPE = { active: 'Member', guest: 'Guest', lapsed: 'Lapsed' };
+let membershipCounts = { active: 0, lapsed: 0, guest: 0, total: 0 };
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+function renderMembershipCounts(counts) {
+    membershipCounts = counts;
+    $('#membership-counts').innerHTML = `
+        <div><strong>${counts.active}</strong><span class="muted">${counts.active === 1 ? 'member' : 'members'}</span></div>
+        <div><strong>${counts.guest}</strong><span class="muted">${counts.guest === 1 ? 'guest' : 'guests'}</span></div>
+        <div><strong>${counts.lapsed}</strong><span class="muted">lapsed</span></div>
+        <div><strong>${counts.total}</strong><span class="muted">${counts.total === 1 ? 'player' : 'players'} in all</span></div>`;
+}
+
+async function loadMembershipCounts() {
+    renderMembershipCounts(await api('/api/players/membership-counts'));
+}
+
+$('#membership-reset').addEventListener('click', async () => {
+    const note = $('#membership-reset-result');
+    note.classList.remove('error');
+    note.textContent = '';
+    try {
+        await loadMembershipCounts(); // the figures in the question must be today's
+        const includeLapsed = $('#membership-reset-lapsed').checked;
+        const n = membershipCounts.active + (includeLapsed ? membershipCounts.lapsed : 0);
+        if (!n) {
+            note.textContent = includeLapsed ? 'There are no members or lapsed members to change.' : 'There are no members to change.';
+            return;
+        }
+        const who = includeLapsed
+            ? `${plural(membershipCounts.active, 'member')} and ${plural(membershipCounts.lapsed, 'lapsed member')}`
+            : plural(membershipCounts.active, 'member');
+        if (!confirm(`Set ${who} to Guest?\n\nA backup is taken first. Nothing else about the players changes.`)) return;
+        const r = await api('/api/players/membership-reset', { method: 'POST', body: JSON.stringify({ include_lapsed: includeLapsed }) });
+        renderMembershipCounts(r.counts);
+        note.textContent = `${plural(r.changed, 'player')} set to Guest. Backup taken first: ${r.backup}`;
+        showError('');
+    } catch (err) {
+        note.classList.add('error');
+        note.textContent = err.message;
+    }
+});
+
+$('#membership-download').addEventListener('click', () => { window.location.href = '/api/players/membership.csv'; });
+
+$('#membership-file').addEventListener('change', () => {
+    const file = $('#membership-file').files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => { $('#membership-text').value = reader.result; $('#membership-result').innerHTML = ''; };
+    reader.readAsText(file);
+});
+
+async function runMembershipImport(commit) {
+    const csvText = $('#membership-text').value.trim();
+    if (!csvText) {
+        showError('Choose a CSV file or paste the list first.');
+        return;
+    }
+    try {
+        const r = await api('/api/players/membership-import', { method: 'POST', body: JSON.stringify({ csv_text: csvText, commit }) });
+        showError('');
+        renderMembershipCounts(r.counts);
+        renderMembershipResult(r);
+    } catch (err) {
+        showError(err.message);
+    }
+}
+
+function renderMembershipResult(r) {
+    const list = (arr, fmt) => (arr.length ? `<ul>${arr.map(fmt).join('')}</ul>` : '<p class="muted" style="margin:0;">None</p>');
+    const type = (s) => MEMBER_TYPE[s] || s;
+    $('#membership-result').innerHTML = `
+        ${r.committed ? `<div class="bucket create"><h4>${plural(r.updated, 'player')} updated${r.backup ? ` - backup taken first: ${esc(r.backup)}` : ''}</h4></div>` : ''}
+        <div class="bucket create">
+            <h4>${r.committed ? 'Changed' : 'Will change'} (${r.to_update.length})</h4>
+            ${list(r.to_update, (i) => `<li>Row ${i.row}: ${esc(i.name)} - ${type(i.from)} to <strong>${type(i.to)}</strong></li>`)}
+        </div>
+        <div class="bucket skip">
+            <h4>Already right - no change (${r.unchanged.length})</h4>
+            ${list(r.unchanged, (i) => `<li>Row ${i.row}: ${esc(i.name)} (${type(i.status)})</li>`)}
+        </div>
+        <div class="bucket review">
+            <h4>Not in the Player Database - nothing done (${r.not_found.length})</h4>
+            ${list(r.not_found, (i) => `<li>Row ${i.row}: ${esc(i.name)}</li>`)}
+            ${r.not_found.length ? '<p class="muted" style="margin:6px 0 0;">Check the spelling against the Player Database, or add them there first.</p>' : ''}
+        </div>
+        ${r.ambiguous.length ? `<div class="bucket review">
+            <h4>More than one player has this name - change them by hand (${r.ambiguous.length})</h4>
+            ${list(r.ambiguous, (i) => `<li>Row ${i.row}: ${esc(i.name)} (${i.count} players)</li>`)}
+        </div>` : ''}
+        ${r.problems.length ? `<div class="bucket review">
+            <h4>Could not be read - nothing done (${r.problems.length})</h4>
+            ${list(r.problems, (i) => `<li>Row ${i.row}: ${i.name ? `${esc(i.name)} - ` : ''}${esc(i.reason)}</li>`)}
+        </div>` : ''}
+        ${!r.committed && r.to_update.length ? `<button class="primary" id="membership-commit">Update ${plural(r.to_update.length, 'player')}</button>` : ''}
+    `;
+    const commitBtn = $('#membership-commit');
+    if (commitBtn) commitBtn.addEventListener('click', () => runMembershipImport(true));
+}
+
+$('#membership-preview').addEventListener('click', () => runMembershipImport(false));
+// an edited list is a different list: the old preview no longer describes it
+$('#membership-text').addEventListener('input', () => { $('#membership-result').innerHTML = ''; });
+
 // --- Boot ---
 async function init() {
     try {
@@ -948,6 +1057,7 @@ async function init() {
         await loadMatrix();
         await loadPaymentCategories();
         await loadTemplates();
+        await loadMembershipCounts();
     } catch (err) {
         showError(err.message);
     }
@@ -958,6 +1068,7 @@ async function init() {
         else if (msg.type === 'club_settings') loadSettings().catch(() => {});
         else if (msg.type === 'skill_compatibility') loadMatrix().catch(() => {});
         else if (msg.type === 'payment_categories') loadPaymentCategories().then(loadTemplates).catch(() => {});
+        else if (msg.type === 'players') loadMembershipCounts().catch(() => {});
     });
 }
 

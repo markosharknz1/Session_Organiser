@@ -1348,6 +1348,11 @@ textarea {
 .settings-head { margin-bottom: 8px; }
 .settings-head h2 { margin: 0; }
 
+/* Settings > Membership */
+.membership-step { margin: 22px 0 4px; padding-top: 14px; border-top: 1px solid var(--border); }
+.membership-example { margin: 0 0 12px; padding: 8px 12px; background: #fafbfc; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; display: inline-block; }
+#membership-text { min-height: 110px; }
+
 /* --- Payment cells / badges --- */
 .payment-cell { cursor: pointer; }
 

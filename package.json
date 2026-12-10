@@ -9,7 +9,7 @@
     "db:init": "node db/init.js",
     "db:seed": "node db/seed.js",
     "db:verify": "node db/verify.js",
-    "csv:test": "node lib/csvImport.test.js",
+    "csv:test": "node lib/csvImport.test.js && node lib/membershipCsv.test.js",
     "csv:sample": "node lib/csvImport.sample.js",
     "autogen:test": "node lib/autoGenerate.test.js",
     "report:test": "node lib/sessionReport.test.js",

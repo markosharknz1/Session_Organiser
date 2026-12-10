@@ -36,6 +36,7 @@
         <button type="button" data-goto="templates">Session templates</button>
         <button type="button" data-goto="courts">Courts</button>
         <button type="button" data-goto="skill">Skill compatibility</button>
+        <button type="button" data-goto="membership">Membership</button>
         <button type="button" data-goto="email">Email</button>
         <button type="button" data-goto="payments">Payments (Square)</button>
         <button type="button" data-goto="club-details">Club details</button>
@@ -274,6 +275,40 @@
         <p class="muted">What "normally" happens on each day. Starting a session copies these defaults; changing a template never affects sessions already run.</p>
         <div id="template-list"></div>
         <button id="template-add">+ Add template</button>
+    </section>
+
+    <section class="panel" data-section="membership">
+        <div class="settings-head"><h2>Membership</h2></div>
+        <p class="muted">For the start of a new membership year: put every member back to Guest, then load the list of who has paid. Both only change the <strong>membership status</strong> of players already in the Player Database - nothing else on their record, and none of their history. A backup is taken first each time, so a mistake can be undone from <em>Database backups</em> on the Player Database page.</p>
+        <div class="trend-summary" id="membership-counts"></div>
+
+        <h3 class="membership-step">Set every member back to Guest</h3>
+        <p class="muted">Every player who is a Member now becomes a Guest. Guests stay as they are.</p>
+        <div class="field checkbox-row">
+            <input type="checkbox" id="membership-reset-lapsed">
+            <label for="membership-reset-lapsed">Also set lapsed members to Guest (left as Lapsed otherwise)</label>
+        </div>
+        <button class="danger" id="membership-reset">Set all members to Guest</button><span class="save-note" id="membership-reset-result"></span>
+
+        <h3 class="membership-step">Update membership from a list</h3>
+        <p class="muted">A CSV file with two columns, <strong>Name</strong> and <strong>Member type</strong>. The member type is <em>Member</em>, <em>Guest</em> or <em>Lapsed</em>. Each name is matched to the player of the same name; a name that is not in the Player Database is listed for you and nothing is created.</p>
+        <pre class="membership-example">Name,Member type
+Jane Smith,Member
+Sam Lee,Member</pre>
+        <div class="row" style="align-items: center; gap: 12px; margin-bottom: 12px;">
+            <button type="button" class="small" id="membership-download" style="flex: none;">Download the current list (CSV)</button>
+            <span class="muted">Every player with their member type now - change the ones you need and load it back in.</span>
+        </div>
+        <div class="field">
+            <label for="membership-file">CSV file</label>
+            <input type="file" id="membership-file" accept=".csv,text/csv">
+        </div>
+        <div class="field">
+            <label for="membership-text">Or paste the list</label>
+            <textarea id="membership-text" placeholder="Name,Member type"></textarea>
+        </div>
+        <button class="primary" id="membership-preview">Preview changes</button>
+        <div id="membership-result" class="import-buckets"></div>
     </section>
 
     <section class="panel" data-section="email">

@@ -1,7 +1,10 @@
+const path = require('path');
 const express = require('express');
 const store = require('../db/store');
+const { backupToDocuments } = require('../db/index');
 const { broadcast } = require('../lib/eventBus');
 const { parseCsv, planImport } = require('../lib/csvImport');
+const { readMembershipCsv, planMembershipUpdate, membershipCsv } = require('../lib/membershipCsv');
 const { parseGbcMembersXlsx } = require('../lib/xlsxImport');
 
 const router = express.Router();
@@ -55,7 +58,7 @@ function runImportPlan(rows, membershipStatus, commit) {
     if (commit) {
         for (const item of plan.toCreate) {
             const p = item.player;
-            let skill = p.skill_level;
+            let skill = (p.skill_level || '').toUpperCase(); // "b" in a spreadsheet is grade B
             if (!SKILL_LEVELS.includes(skill)) {
                 skill = 'C'; // mid-grade default; flagged in the response so staff can review
                 defaultedSkill++;
@@ -141,6 +144,90 @@ router.post('/import-xlsx', express.raw({ type: () => true, limit: '20mb' }), as
     } catch (err) {
         res.status(400).json({ error: err.message });
     }
+});
+
+// --- Membership in bulk (Settings > Membership) -------------------------
+// For the turn of a membership year: put every member back to Guest, then
+// load the list of who has paid. Both change many players at once and
+// cannot be undone from the app, so each takes a backup first and refuses
+// to go ahead if that backup could not be written.
+function backupBeforeBulkChange() {
+    store.persist();
+    const backupPath = backupToDocuments();
+    if (!backupPath) throw new Error('A backup could not be taken first, so nothing was changed. Check the backups folder on the Player Database page.');
+    return path.basename(backupPath);
+}
+
+function membershipCounts() {
+    const counts = { active: 0, lapsed: 0, guest: 0 };
+    for (const r of store.query('SELECT membership_status AS s, COUNT(*) AS n FROM players GROUP BY membership_status')) counts[r.s] = r.n;
+    return { ...counts, total: counts.active + counts.lapsed + counts.guest };
+}
+
+router.get('/membership-counts', (req, res) => {
+    res.json(membershipCounts());
+});
+
+// Every player as "Name,Member type" - the list to edit and load back in.
+router.get('/membership.csv', (req, res) => {
+    const players = store.query('SELECT first_name, last_name, membership_status FROM players');
+    res.set('Content-Type', 'text/csv; charset=utf-8');
+    res.set('Content-Disposition', 'attachment; filename="membership-list.csv"');
+    res.send(`﻿${membershipCsv(players)}`);
+});
+
+// Sets existing players' membership status from a Name / Member type CSV
+// (lib/membershipCsv.js). commit=false is a preview; commit=true plans
+// again from the file and applies that, so a stale preview is never
+// applied. Players are matched by name, never created.
+router.post('/membership-import', (req, res) => {
+    const { csv_text, commit } = req.body || {};
+    if (!csv_text || typeof csv_text !== 'string') return res.status(400).json({ error: 'Choose a CSV file or paste the list first.' });
+    let read;
+    try {
+        read = readMembershipCsv(csv_text);
+    } catch (err) {
+        return res.status(400).json({ error: `Could not read the CSV: ${err.message}` });
+    }
+    if (read.error) return res.status(400).json({ error: read.error });
+
+    const plan = planMembershipUpdate(read.rows, store.query('SELECT id, first_name, last_name, membership_status FROM players'));
+    let backup = null;
+    let updated = 0;
+    if (commit && plan.to_update.length) {
+        try {
+            backup = backupBeforeBulkChange();
+        } catch (err) {
+            return res.status(500).json({ error: err.message });
+        }
+        for (const u of plan.to_update) {
+            store.run('UPDATE players SET membership_status = ? WHERE id = ?', [u.to, u.player_id]);
+            updated++;
+        }
+        store.persist();
+        broadcast('players', {});
+    }
+    res.json({ committed: !!commit, updated, backup, rows: read.rows.length, ...plan, counts: membershipCounts() });
+});
+
+// Puts every member back to Guest. include_lapsed also resets lapsed
+// members; otherwise they are left as they are.
+router.post('/membership-reset', (req, res) => {
+    const from = req.body && req.body.include_lapsed ? ['active', 'lapsed'] : ['active'];
+    const marks = from.map(() => '?').join(',');
+    const changed = store.queryOne(`SELECT COUNT(*) AS n FROM players WHERE membership_status IN (${marks})`, from).n;
+    let backup = null;
+    if (changed) {
+        try {
+            backup = backupBeforeBulkChange();
+        } catch (err) {
+            return res.status(500).json({ error: err.message });
+        }
+        store.run(`UPDATE players SET membership_status = 'guest' WHERE membership_status IN (${marks})`, from);
+        store.persist();
+        broadcast('players', {});
+    }
+    res.json({ changed, backup, counts: membershipCounts() });
 });
 
 router.get('/:id', (req, res) => {
