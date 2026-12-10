@@ -266,7 +266,7 @@ function renderCommitteeReport(r) {
                         <tr><td><strong>Came back at least once</strong></td><td class="num"><strong>${r.returned_after_first}</strong></td><td class="num muted">${pct(r.returned_after_first, r.new_players)}</td></tr>
                     </tbody>
                 </table>
-                <p class="muted" style="margin:6px 0 0;">"New" = their first ever session was in this range. Sessions counted up to the end of the range.</p>
+                <p class="muted" style="margin:6px 0 0;">"New" = <em>Visitor / New Member</em> was ticked for them at check-in in this range. Sessions counted from that night to the end of the range.</p>
             </div>
         </div>
         <h3 style="margin-top:16px;">Players (${r.players.length})</h3>
