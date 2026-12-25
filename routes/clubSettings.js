@@ -14,7 +14,7 @@ const EMAIL_PROVIDERS = ['smtp2go', 'mailgun', 'gmail'];
 // The PIN hashes and the cookie secret stay on the server. A device signed
 // in with the check-in PIN also gets no credentials - the Check-in page
 // only needs the club name, date format and whether payments are tracked.
-const CREDENTIAL_FIELDS = ['smtp2go_api_key', 'mailgun_api_key', 'gmail_user', 'gmail_app_password', 'square_access_token', 'square_location_id', 'summary_recipient_emails'];
+const CREDENTIAL_FIELDS = ['smtp2go_api_key', 'mailgun_api_key', 'gmail_user', 'gmail_app_password', 'square_access_token', 'square_location_id', 'summary_recipient_emails', 'treasurer_emails'];
 function publicSettings(row, role = 'admin') {
     if (!row) return row;
     const { access_pin_hash, desk_pin_hash, access_secret, ...rest } = row;
@@ -42,7 +42,7 @@ router.put('/', (req, res) => {
              smtp2go_api_key=?, smtp2go_sender_email=?, smtp2go_sender_name=?,
              mailgun_api_key=?, mailgun_domain=?, mailgun_sender_email=?, mailgun_sender_name=?,
              gmail_user=?, gmail_app_password=?,
-             summary_recipient_emails=?, square_access_token=?, square_location_id=?,
+             summary_recipient_emails=?, treasurer_emails=?, square_access_token=?, square_location_id=?,
              gender_aware_pairing=?, date_format=?, allow_network_access=?, record_results=?, default_scoring=?, updated_at=datetime('now')
              WHERE id=1`,
             [merged.club_name, merged.default_game_minutes, merged.default_break_minutes, merged.max_capacity,
@@ -51,7 +51,7 @@ router.put('/', (req, res) => {
                 merged.smtp2go_api_key || null, merged.smtp2go_sender_email || null, merged.smtp2go_sender_name || null,
                 merged.mailgun_api_key || null, merged.mailgun_domain || null, merged.mailgun_sender_email || null, merged.mailgun_sender_name || null,
                 merged.gmail_user || null, merged.gmail_app_password || null,
-                merged.summary_recipient_emails || null,
+                merged.summary_recipient_emails || null, merged.treasurer_emails || null,
                 merged.square_access_token || null, merged.square_location_id || null,
                 merged.gender_aware_pairing ? 1 : 0, merged.date_format, merged.allow_network_access ? 1 : 0, merged.record_results ? 1 : 0, scoringKey(merged.default_scoring)]
         );

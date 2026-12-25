@@ -2,7 +2,7 @@
 // Every mutating call persists to disk immediately (persist()) - this is a
 // single-writer local app, not a high-throughput server, so simplicity and
 // durability win over batching writes.
-const { openDb, applySchema, saveDb, ensureBaselineDefaults, ensureColumns, ensureAttendanceBookedState, ensureSessionsPausedPhase, ensureThreesFormat, ensureAttendanceWasBooked, ensureRecentRounds, ensureThreesResults, trimPlayerNames, markLegacyAdhocCategoriesSystem, backfillSportsVoucherMethod, zeroVoucherAmounts, closeStaleOpenSessions, backupToDocuments, openDbFromBuffer, all, get } = require('./index');
+const { openDb, applySchema, saveDb, ensureBaselineDefaults, ensureColumns, ensureAttendanceBookedState, ensureSessionsPausedPhase, ensureThreesFormat, ensureAttendanceWasBooked, ensureRecentRounds, ensureReportColumns, freezeClosedMemberships, ensureThreesResults, trimPlayerNames, markLegacyAdhocCategoriesSystem, backfillSportsVoucherMethod, zeroVoucherAmounts, closeStaleOpenSessions, backupToDocuments, openDbFromBuffer, all, get } = require('./index');
 
 let db = null;
 
@@ -19,12 +19,14 @@ function migrate(db) {
     ensureThreesFormat(db); // table-rebuild migration: allows format = 'threes' on templates, sessions and games (must run after the two above)
     ensureAttendanceWasBooked(db); // attendance.was_booked - pre-booked vs turned up on the day (must run after the attendance rebuild above)
     ensureRecentRounds(db); // auto-generate's memory per template and per night (must run after the sessions rebuild above)
+    ensureReportColumns(db); // attendance.membership_at_time, club_settings.treasurer_emails (must run after the attendance rebuild above)
     ensureThreesResults(db); // results for threes: winner is a player, scores are between two players
     trimPlayerNames(db); // names stored with spaces around them sort to the wrong place
     markLegacyAdhocCategoriesSystem(db); // hide the old Cash/Card/Voucher categories from Settings, keep history intact
     backfillSportsVoucherMethod(db); // any Sports Voucher payment saved before this was tracked
     zeroVoucherAmounts(db); // a voucher redemption is never new money taken - zero any stale nonzero amount
     closeStaleOpenSessions(db); // yesterday's session left open overnight doesn't block tonight's
+    freezeClosedMemberships(db); // finished nights remember who was a member (needs the column added above, and last night's session closed)
 }
 
 async function init() {

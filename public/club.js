@@ -76,7 +76,9 @@ function showSettingsSection(name) {
 }
 
 document.querySelectorAll('[data-goto]').forEach((btn) => btn.addEventListener('click', () => showSettingsSection(btn.dataset.goto)));
-showSettingsSection('overview');
+// A link from another page can name the window to open: /club.html#email
+const wantedSection = window.location.hash.slice(1);
+showSettingsSection(wantedSection && document.querySelector(`[data-section="${CSS.escape(wantedSection)}"]`) ? wantedSection : 'overview');
 
 // --- About: version, release date, contact, website (GET /api/about) ---
 async function loadAbout() {
@@ -162,6 +164,7 @@ async function loadSettings() {
     $('#email-gmail-user').value = s.gmail_user || '';
     $('#email-gmail-app-password').value = s.gmail_app_password || '';
     $('#email-recipients').value = s.summary_recipient_emails || '';
+    $('#email-treasurer').value = s.treasurer_emails || '';
     renderEmailProviders();
     $('#payments-access-token').value = s.square_access_token || '';
     $('#payments-location-id').value = s.square_location_id || '';
@@ -445,6 +448,7 @@ $('#email-save').addEventListener('click', async () => {
                 gmail_user: $('#email-gmail-user').value.trim() || null,
                 gmail_app_password: $('#email-gmail-app-password').value.trim() || null,
                 summary_recipient_emails: $('#email-recipients').value.trim() || null,
+                treasurer_emails: $('#email-treasurer').value.trim() || null,
             }),
         });
         showError('');

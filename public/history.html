@@ -18,6 +18,7 @@
         <a href="/manage.html">Rounds</a>
         <a href="/members.html">Player Database</a>
         <a href="/history.html" class="active">History</a>
+        <a href="/reports.html">Reports</a>
         <a href="/club.html">Settings</a>
     </nav>
     <div class="header-actions">
@@ -65,7 +66,7 @@
 
         <div class="panel">
             <h2>Email a report</h2>
-            <p class="muted">Send a tally to any email address: what was paid, who left injured or early, how many were pre-booked against how many arrived on the day, and the list of players. For one session, or a whole month.</p>
+            <p class="muted">Email a tally or download it as a PDF: what was paid (with a voucher list), who left injured or early, how many were pre-booked against how many arrived on the day, and each player with their games played. For one session, or a whole month.</p>
             <div class="filter-bar">
                 <button class="primary" id="tally-open">Email a report...</button>
             </div>
@@ -153,6 +154,7 @@
             <div class="filter-bar" style="margin-top:12px;">
                 <button class="primary" id="summary-open-session">End-of-night summary</button>
                 <button id="tally-open-session">Email this session's tally...</button>
+                <button id="report-open-session">Night report (PDF / email)</button>
             </div>
         </div>
         <div class="panel">
@@ -224,6 +226,7 @@
         <div class="row" style="justify-content: flex-end; align-items: center;">
             <span class="save-note" id="tally-result"></span>
             <button id="tally-close">Close</button>
+            <button id="tally-pdf">Download PDF</button>
             <button class="primary" id="tally-send">Send email</button>
         </div>
     </div>

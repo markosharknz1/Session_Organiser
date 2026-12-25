@@ -74,7 +74,12 @@ Open **Settings** (left menu):
   threes (3 on a court with no sides, taking turns - common in squash);
   auto-generated rounds follow it.
 - **Email** (optional) - SMTP2Go, Mailgun or Gmail for the end-of-night
-  summary.
+  summary and for emailing reports (PDF attached) to the treasurer or a
+  club list.
+- **Reports** - a PDF of any night (players, cash / card / voucher takings,
+  each player and their games), and a club report over any period: players
+  per night, members against visitors, new players and whether they came
+  back, how often each player came.
 
 Players can be bulk-imported from a CSV on the Player Database page - there's a
 "Download CSV template" button with the exact columns.

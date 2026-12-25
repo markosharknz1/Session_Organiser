@@ -479,6 +479,29 @@ function ensureAttendanceWasBooked(db) {
     if (!cols.includes('alternate_rounds')) db.run(`ALTER TABLE attendance ADD COLUMN alternate_rounds INTEGER NOT NULL DEFAULT 0 CHECK (alternate_rounds IN (0,1))`);
 }
 
+// attendance.membership_at_time (see schema.sql) and club_settings.
+// treasurer_emails. After the attendance rebuild, like was_booked above.
+function ensureReportColumns(db) {
+    const cols = all(db, `PRAGMA table_info(attendance)`).map((c) => c.name);
+    if (!cols.includes('membership_at_time')) db.run(`ALTER TABLE attendance ADD COLUMN membership_at_time TEXT`);
+    const clubCols = all(db, `PRAGMA table_info(club_settings)`).map((c) => c.name);
+    if (!clubCols.includes('treasurer_emails')) db.run(`ALTER TABLE club_settings ADD COLUMN treasurer_emails TEXT`);
+}
+
+// Writes down, for every finished session that hasn't had it written yet,
+// what each player's membership was. Called just BEFORE anything changes a
+// player's membership status (routes/players.js), so the reports keep
+// showing who was a member on the night rather than who is one today. A
+// session still open is left alone - it follows the live status until it
+// is finished.
+function freezeClosedMemberships(db) {
+    db.run(
+        `UPDATE attendance SET membership_at_time = (SELECT p.membership_status FROM players p WHERE p.id = attendance.player_id)
+         WHERE membership_at_time IS NULL
+           AND session_id IN (SELECT id FROM sessions WHERE status = 'closed')`
+    );
+}
+
 // Results for threes (three in a box): game_results.winner_side becomes
 // optional (the winner of a box is a player, winner_player_id) and
 // game_scores learns which two players each game was between. A
@@ -688,6 +711,6 @@ module.exports = {
     ensureRecentRounds,
     PUBLIC_DIR, CLUB_ASSETS, CLUB_ICON_ICO, openDbFromBuffer, readBackupManifest,
     DB_PATH, SCHEMA_PATH, BACKUP_DIR, openDb, applySchema, saveDb, all, get,
-    ensureBaselineDefaults, ensureColumns, ensureAttendanceBookedState, ensureSessionsPausedPhase, ensureThreesFormat, ensureAttendanceWasBooked, ensureThreesResults, trimPlayerNames, markLegacyAdhocCategoriesSystem, backfillSportsVoucherMethod, zeroVoucherAmounts, closeStaleOpenSessions, backupToDocuments, listBackups,
+    ensureBaselineDefaults, ensureColumns, ensureAttendanceBookedState, ensureSessionsPausedPhase, ensureThreesFormat, ensureAttendanceWasBooked, ensureReportColumns, freezeClosedMemberships, ensureThreesResults, trimPlayerNames, markLegacyAdhocCategoriesSystem, backfillSportsVoucherMethod, zeroVoucherAmounts, closeStaleOpenSessions, backupToDocuments, listBackups,
     todayLocalDateStr,
 };

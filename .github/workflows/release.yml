@@ -51,6 +51,7 @@ jobs:
           npm run results:test
           npm run committee:test
           npm run summary:test
+          npm run reports:test
           node --check launcher.js
 
       - name: Fetch the official Node.js runtime for Windows

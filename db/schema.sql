@@ -154,6 +154,13 @@ CREATE TABLE IF NOT EXISTS attendance (
     -- for. They can't be put on a court in a later round, and are marked as
     -- having left early when that round ends. NULL = staying.
     leave_after_round INTEGER,
+    -- Whether the player was a member, a guest or lapsed on that night, for
+    -- "members v visitors" in the club reports. NULL = not frozen yet: read
+    -- the player's current status. It is written for every finished session
+    -- just before anything changes a player's membership (db/index.js
+    -- freezeClosedMemberships), so putting everyone back to Guest for a new
+    -- year never rewrites who was a member last year.
+    membership_at_time TEXT,
     -- "Break for 1 game": the one round this player sits out. They can't be
     -- put on a court for it; cleared when that round ends. NULL = playing.
     rest_round INTEGER,
@@ -255,6 +262,9 @@ CREATE TABLE IF NOT EXISTS club_settings (
     -- Comma/newline-separated list - one club-wide list reused every
     -- session and by every provider, not per-session/per-provider config.
     summary_recipient_emails TEXT,
+    -- Who the "Email to treasurer" button on a report sends to (one address
+    -- or several, comma or newline separated).
+    treasurer_emails TEXT,
     square_access_token TEXT,
     square_location_id TEXT,
     -- Auto-generate prefers mixed pairs / same-gender courts over 3-1 or

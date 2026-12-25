@@ -1,7 +1,7 @@
 const path = require('path');
 const express = require('express');
 const store = require('../db/store');
-const { backupToDocuments } = require('../db/index');
+const { backupToDocuments, freezeClosedMemberships } = require('../db/index');
 const { broadcast } = require('../lib/eventBus');
 const { parseCsv, planImport } = require('../lib/csvImport');
 const { readMembershipCsv, planMembershipUpdate, membershipCsv } = require('../lib/membershipCsv');
@@ -200,6 +200,7 @@ router.post('/membership-import', (req, res) => {
         } catch (err) {
             return res.status(500).json({ error: err.message });
         }
+        freezeClosedMemberships(store.getDb()); // past nights keep the membership they were played under
         for (const u of plan.to_update) {
             store.run('UPDATE players SET membership_status = ? WHERE id = ?', [u.to, u.player_id]);
             updated++;
@@ -223,6 +224,7 @@ router.post('/membership-reset', (req, res) => {
         } catch (err) {
             return res.status(500).json({ error: err.message });
         }
+        freezeClosedMemberships(store.getDb()); // last year's reports still show who was a member last year
         store.run(`UPDATE players SET membership_status = 'guest' WHERE membership_status IN (${marks})`, from);
         store.persist();
         broadcast('players', {});
@@ -306,6 +308,8 @@ router.put('/:id', (req, res) => {
     if (errors.length) return res.status(400).json({ errors });
     const merged = { ...existing, ...req.body };
     try {
+        // before a membership changes, write down what it was for the nights already played (see db/index.js)
+        if (merged.membership_status !== existing.membership_status) freezeClosedMemberships(store.getDb());
         store.run(
             `UPDATE players SET first_name=?, last_name=?, email=?, phone=?, dob=?, skill_level=?, gender=?,
              membership_status=?, membership_number=?, emergency_contact_name=?, emergency_contact_phone=?, notes=?

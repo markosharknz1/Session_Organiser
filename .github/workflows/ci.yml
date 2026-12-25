@@ -27,6 +27,7 @@ jobs:
       - run: npm run results:test
       - run: npm run committee:test
       - run: npm run summary:test
+      - run: npm run reports:test
       - name: Launcher and server load
         run: |
           node --check launcher.js

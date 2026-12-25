@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reports - Game Scheduler</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icons/icon-192.png">
+<meta name="theme-color" content="#2563eb">
+</head>
+<body>
+<header class="app-header">
+    <img id="club-logo" alt="">
+    <h1 id="club-name">Game Scheduler</h1>
+    <nav class="app-nav">
+        <a href="/checkin.html">Check-in</a>
+        <a href="/manage.html">Rounds</a>
+        <a href="/members.html">Player Database</a>
+        <a href="/history.html">History</a>
+        <a href="/reports.html" class="active">Reports</a>
+        <a href="/club.html">Settings</a>
+    </nav>
+    <div class="header-actions">
+        <a href="/display.html" target="_blank" class="external-display-link">External Display</a>
+        Reports
+        <button type="button" id="install-app-btn" class="install-btn" style="display:none;">+ Install app</button>
+    </div>
+</header>
+
+<main>
+    <div id="error-banner" class="error-banner" style="display:none;"></div>
+
+    <!-- One night -->
+    <div class="panel" id="night-panel">
+        <h2>A night's report</h2>
+        <p class="muted">Pick any session, tonight's or an old one: how many players, the takings by cash, card and voucher, and each player with what they paid and how many games they played. Save it as a PDF or email it.</p>
+        <div class="filter-bar">
+            <div class="field">
+                <label for="night-session">Session</label>
+                <select id="night-session"></select>
+            </div>
+            <div class="field"><label>&nbsp;</label><button class="primary" id="night-pdf">Open PDF</button></div>
+            <div class="field"><label>&nbsp;</label><button id="night-download">Download PDF</button></div>
+        </div>
+        <div class="report-email" id="night-email">
+            <span class="report-email-label">Email it, PDF attached:</span>
+            <button data-send="treasurer">To the treasurer</button>
+            <button data-send="list">To the list</button>
+            <input type="text" class="report-email-other" placeholder="or type an address" aria-label="Another email address">
+            <button data-send="other">Send</button>
+            <span class="save-note" data-result></span>
+            <p class="muted report-email-who" data-who></p>
+        </div>
+        <div id="night-output"></div>
+    </div>
+
+    <!-- Over time -->
+    <div class="panel" id="period-panel">
+        <h2>Club report over time</h2>
+        <p class="muted">For any stretch of time - a month, a season, a year: players per night, members against visitors, how many new players there were and whether they came back, how often each player came, and the takings.</p>
+        <div class="filter-bar">
+            <div class="field"><label for="period-from">From</label><input type="date" id="period-from"></div>
+            <div class="field"><label for="period-to">To</label><input type="date" id="period-to"></div>
+            <div class="field">
+                <label for="period-sessions">Sessions</label>
+                <select id="period-sessions"><option value="">All sessions</option></select>
+            </div>
+            <div class="field"><label>&nbsp;</label><button class="primary" id="period-run">Show report</button></div>
+        </div>
+        <div class="report-presets" id="period-presets">
+            <span class="muted">Quick pick:</span>
+            <button class="small" data-preset="this-month">This month</button>
+            <button class="small" data-preset="last-month">Last month</button>
+            <button class="small" data-preset="last-3">Last 3 months</button>
+            <button class="small" data-preset="this-year">This year</button>
+            <button class="small" data-preset="last-year">Last year</button>
+            <button class="small" data-preset="last-12">Last 12 months</button>
+            <button class="small" data-preset="all">Everything</button>
+        </div>
+        <div class="filter-bar" style="margin-top:12px;">
+            <button id="period-pdf" disabled>Open PDF</button>
+            <button id="period-download" disabled>Download PDF</button>
+            <button id="period-csv" disabled>Download spreadsheet (CSV)</button>
+        </div>
+        <div class="report-email" id="period-email">
+            <span class="report-email-label">Email it, PDF attached:</span>
+            <button data-send="treasurer">To the treasurer</button>
+            <button data-send="list">To the list</button>
+            <input type="text" class="report-email-other" placeholder="or type an address" aria-label="Another email address">
+            <button data-send="other">Send</button>
+            <span class="save-note" data-result></span>
+            <p class="muted report-email-who" data-who></p>
+        </div>
+        <div id="period-output"></div>
+    </div>
+</main>
+
+<div id="chart-tip" class="report-chart-tip" style="display:none;"></div>
+
+<script src="/events.js"></script>
+<script src="/branding.js"></script>
+<script src="/dateFormat.js"></script>
+<script src="/reports.js"></script>
+<script src="/pwa.js"></script>
+</body>
+</html>

@@ -695,10 +695,12 @@ async function loadTallyPreview() {
     const target = tallyTarget();
     $('#tally-send').disabled = true;
     if (!target.ok) { $('#tally-preview').innerHTML = `<p class="muted">${isMonth ? 'Choose a month.' : 'There are no sessions yet.'}</p>`; return; }
+    $('#tally-pdf').disabled = true;
     try {
         const report = await api(target.path);
         $('#tally-preview').innerHTML = report.html;
         $('#tally-send').disabled = false;
+        $('#tally-pdf').disabled = false;
     } catch (err) {
         $('#tally-preview').innerHTML = `<p class="muted">${esc(err.message)}</p>`;
     }
@@ -724,9 +726,18 @@ let openedSessionId = null;
 $('#summary-open-session').addEventListener('click', () => { if (openedSessionId) showSessionSummaryModal(openedSessionId, 'Summary'); });
 $('#tally-open').addEventListener('click', () => openTallyModal('session', null));
 $('#tally-open-session').addEventListener('click', () => openTallyModal('session', openedSessionId));
+// the Reports page, already on this night
+$('#report-open-session').addEventListener('click', () => { if (openedSessionId) window.location.href = `/reports.html?session=${openedSessionId}`; });
 $('#tally-close').addEventListener('click', closeTallyModal);
 $('#tally-modal-backdrop').addEventListener('click', (e) => { if (e.target.id === 'tally-modal-backdrop') closeTallyModal(); });
 ['tally-kind', 'tally-session', 'tally-month'].forEach((id) => document.getElementById(id).addEventListener('change', loadTallyPreview));
+
+// The same report as a PDF file - the Edge app window shows a normal
+// Save/Open download for it.
+$('#tally-pdf').addEventListener('click', () => {
+    const target = tallyTarget();
+    if (target.ok) window.location.href = `${target.path}/pdf`;
+});
 
 $('#tally-send').addEventListener('click', async () => {
     const target = tallyTarget();

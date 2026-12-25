@@ -1381,3 +1381,39 @@ textarea {
     color: var(--primary);
     margin-left: 4px;
 }
+
+/* Reports page (reports.js) */
+.report-title { margin: 16px 0 10px; font-size: 1.05rem; }
+#night-output h3, #period-output h3 { margin: 18px 0 6px; font-size: 0.95rem; }
+#night-output h3.report-title, #period-output h3.report-title { margin-top: 16px; font-size: 1.05rem; }
+.report-tiles { margin-top: 4px; }
+.report-tiles span { display: block; font-size: 0.85rem; }
+.report-grid { margin-top: 4px; }
+.report-grid.report-stack { grid-template-columns: 1fr; }
+.report-note { margin: 6px 0 0; font-size: 0.85rem; }
+.report-table tbody tr { cursor: default; }
+.report-table tr[data-session-id] { cursor: pointer; }
+.report-table .num { text-align: right; }
+.report-table tfoot td { border-top: 2px solid var(--border); }
+.report-presets { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.report-email { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 4px 0 4px; padding: 10px 12px; background: var(--bg, #f8fafc); border: 1px solid var(--border); border-radius: 8px; }
+.report-email-label { font-weight: 600; font-size: 0.9rem; }
+.report-email input.report-email-other { width: 230px; flex: none; margin: 0; }
+.report-email button { margin: 0; }
+.report-email-who { flex-basis: 100%; margin: 0; font-size: 0.85rem; }
+/* the chart: two series, a fixed colour each (members blue, visitors orange) */
+.report-chart { --series-members: #2563eb; --series-visitors: #e8590c; margin: 4px 0 8px; }
+.report-chart svg { width: 100%; height: auto; display: block; }
+.report-chart .series-members { fill: var(--series-members); background: var(--series-members); }
+.report-chart .series-visitors { fill: var(--series-visitors); background: var(--series-visitors); }
+.report-chart .grid { stroke: var(--border); stroke-width: 1; }
+.report-chart .axis { stroke: var(--muted); stroke-width: 1; }
+.report-chart .tick { fill: var(--muted); font-size: 11px; }
+.report-chart .value { fill: var(--text); font-size: 11px; font-weight: 600; }
+.report-chart .hit { fill: transparent; outline: none; }
+.report-chart .hit:hover, .report-chart .hit:focus { fill: rgba(31, 36, 48, 0.06); }
+.report-legend { display: flex; gap: 16px; font-size: 0.85rem; margin-bottom: 4px; }
+.report-legend .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+.report-chart-tip { position: absolute; z-index: 50; pointer-events: none; background: var(--panel, #fff); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.85rem; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12); max-width: 260px; }
+.report-chart-tip .tip-title { color: var(--muted); font-size: 0.8rem; }
+.report-chart-tip .tip-value { font-weight: 700; font-size: 1rem; }

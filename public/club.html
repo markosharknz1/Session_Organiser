@@ -18,6 +18,7 @@
         <a href="/manage.html">Rounds</a>
         <a href="/members.html">Player Database</a>
         <a href="/history.html">History</a>
+        <a href="/reports.html">Reports</a>
         <a href="/club.html" class="active">Settings</a>
     </nav>
     <div class="header-actions">
@@ -382,9 +383,15 @@ Sam Lee,Member</pre>
         </p>
 
         <div class="field">
-            <label>Send summaries to</label>
-            <textarea id="email-recipients" rows="2" placeholder="e.g. treasurer@club.org, committee@club.org"></textarea>
-            <p class="muted" style="margin:4px 0 0;">Comma or newline separated - one club-wide list, used for every session.</p>
+            <label for="email-treasurer">Treasurer</label>
+            <input type="text" id="email-treasurer" placeholder="e.g. treasurer@club.org">
+            <p class="muted" style="margin:4px 0 0;">Where the <em>To the treasurer</em> button on the Reports page sends a report, with its PDF attached. More than one address: separate them with commas.</p>
+        </div>
+
+        <div class="field">
+            <label>Send summaries and reports to</label>
+            <textarea id="email-recipients" rows="2" placeholder="e.g. committee@club.org, president@club.org"></textarea>
+            <p class="muted" style="margin:4px 0 0;">Comma or newline separated - one club-wide list (e.g. the committee), used for session summaries, the <em>To the list</em> button on the Reports page, and prefilled when emailing a tally from History.</p>
         </div>
         <button class="primary" id="email-save">Save</button><span class="save-note" id="email-saved"></span>
         <button id="email-send-test">Send test email</button><span class="save-note" id="email-test-result"></span>
