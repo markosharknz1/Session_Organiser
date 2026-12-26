@@ -53,7 +53,8 @@ function applyBranding(clubSettings) {
     const ver = clubSettings?.club_icon_ver || 0;
     const url = `/api/branding/icon?v=${ver}`;
 
-    const iconLink = document.querySelector('link[rel="icon"]');
+    // not on a page that brings its own icon (the External Display's screen icon)
+    const iconLink = document.querySelector('link[rel="icon"]:not([data-own-icon])');
     if (iconLink) iconLink.href = url;
 
     let logo = document.getElementById('club-logo');

@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Display - Game Scheduler</title>
 <link rel="manifest" href="/manifest.json">
-<link rel="icon" href="/icons/icon-192.png">
+<!-- The display window has its own icon (a screen), so it can be told from the
+     main window in the taskbar. data-own-icon: branding.js leaves it alone. -->
+<link rel="icon" type="image/png" href="/icons/display-192.png" data-own-icon>
 <meta name="theme-color" content="#0f172a">
 <style>
 /* Kiosk-only styling: dark, large type, readable from across a hall.
