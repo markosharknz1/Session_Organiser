@@ -79,7 +79,8 @@ Open **Settings** (left menu):
 - **Reports** - a PDF of any night (players, cash / card / voucher takings,
   each player and their games), and a club report over any period: players
   per night, members against visitors, new players and whether they came
-  back, how often each player came.
+  back, which days of the week the club ran on, injuries, how often each
+  player came.
 
 Players can be bulk-imported from a CSV on the Player Database page - there's a
 "Download CSV template" button with the exact columns.

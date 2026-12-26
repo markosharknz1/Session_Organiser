@@ -283,11 +283,12 @@ function renderPeriod(r) {
     const money$ = !!r.takings;
     const one = (n, word) => (n === 1 ? word : `${word}s`);
     const head = [[t.nights, one(t.nights, 'session')], [t.attendances, one(t.attendances, 'player visit')], [t.different_players, one(t.different_players, 'different player')], [t.average, 'average per session'],
-        [t.new_players, one(t.new_players, 'new player')], [pct(t.retention_rate), 'of new players came back'], [pct(t.member_share), 'of visits were members']];
+        [t.new_players, one(t.new_players, 'new player')], [pct(t.retention_rate), 'of new players came back'], [pct(t.member_share), 'of visits were members'],
+        [t.injuries, t.injuries === 1 ? 'injury' : 'injuries']];
     if (money$) head.push([money(t.takings_cents), 'takings']);
 
-    const groupHead = (first) => [[first], ['Sessions', 'num'], ['Visits', 'num'], ['Average', 'num'], ['Range', 'num'], ['Players', 'num'], ['Members', 'num'], ['Visitors', 'num'], ['New', 'num'], ...(money$ ? [['Takings', 'num']] : [])];
-    const groupRow = (g) => [esc(g.label), g.nights, g.attendances, g.average, g.fewest === g.most ? g.most : `${g.fewest}-${g.most}`, g.different_players, g.members, g.visitors, g.new_players, ...(money$ ? [money(g.takings_cents)] : [])];
+    const groupHead = (first) => [[first], ['Sessions', 'num'], ['Visits', 'num'], ['Average', 'num'], ['Range', 'num'], ['Players', 'num'], ['Members', 'num'], ['Visitors', 'num'], ['New', 'num'], ['Injuries', 'num'], ...(money$ ? [['Takings', 'num']] : [])];
+    const groupRow = (g) => [esc(g.label), g.nights, g.attendances, g.average, g.fewest === g.most ? g.most : `${g.fewest}-${g.most}`, g.different_players, g.members, g.visitors, g.new_players, g.injuries, ...(money$ ? [money(g.takings_cents)] : [])];
 
     out.innerHTML = `
         ${title}
@@ -312,6 +313,12 @@ function renderPeriod(r) {
                 <p class="muted report-note">A player is new only when <em>Visitor / New Member</em> was ticked at check-in. Nights are counted from the night they were ticked, to the end of the period.</p>
             </div>
         </div>
+        <h3>Injuries (${r.injuries.length})</h3>
+        ${r.injuries.length ? table([['Date'], ['Session'], ['Player'], ['What was noted']],
+            r.injuries.map((i) => [esc(formatDate(i.date)), esc(i.label), esc(i.name), esc(i.note || '-')]), { id: 'period-injuries' })
+            : '<p class="muted">No injuries were recorded in this period.</p>'}
+        <h3>By day of the week</h3>
+        ${table(groupHead('Day'), r.by_weekday.map(groupRow), { id: 'period-weekdays', foot: groupRow({ ...t, label: 'Whole period' }) })}
         <h3>By kind of session</h3>
         ${table(groupHead('Session'), r.by_kind.map(groupRow))}
         <h3>By month</h3>

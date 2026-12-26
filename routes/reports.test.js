@@ -116,7 +116,7 @@ async function main() {
         assert.strictEqual(Buffer.from(await pdf.arrayBuffer()).subarray(0, 5).toString(), '%PDF-');
         const csv = await realFetch(`${base}/period/csv?from=2026-06-01&to=2026-06-30`);
         assert.match(csv.headers.get('content-disposition'), /club-report-2026-06-01-to-2026-06-30\.csv/);
-        assert.ok((await csv.text()).includes('2026-06-02,Tuesday night,2,1,1,0'));
+        assert.ok((await csv.text()).includes('2026-06-02,Tuesday,Tuesday night,2,1,1,0,0,'));
 
         const res = await post('/period/email', { send_to: 'treasurer', from: '2026-06-01', to_date: '2026-06-30', sessions: '' });
         assert.strictEqual(res.status, 200);
